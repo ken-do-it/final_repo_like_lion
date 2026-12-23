@@ -1,6 +1,20 @@
-# ✈️ Tripko - 외국인 관광객을 위한 올인원 AI 여행 플랫폼
+# TripKo · 한국 여행 플랫폼 / Travel in Korea
 
-https://tripko.p-e.kr/
+[이기진 · Kijin Lee](https://github.com/ken-do-it) · [한국어 포트폴리오](https://kenjustdoit.com/#/project/tripko) · [English portfolio](https://kenjustdoit.com/en/#/project/tripko)
+
+## 첫 일본어 번역을 기다리는 시간 · Reducing the wait for a first translation
+
+한국을 여행하는 외국인을 위한 6인 팀 프로젝트입니다. 이기진의 담당 범위는 쇼츠 백엔드, 번역 서버와 화면 연동이었습니다. 아래 코드는 팀 저장소에 포함된 번역 경로입니다.
+
+TripKo is a travel app for visitors to Korea. I worked on the short video backend, translation service and UI integration in a team of six. This fork includes the whole team’s work.
+
+1. [Django · cache lookup](django_app/contents/services/translation_service.py#L329-L361) — 원문이나 언어가 바뀌면 기존 번역을 재사용하지 않습니다. A change to the source text or source language invalidates the cached result.
+2. [Batching](django_app/contents/services/translation_service.py#L377-L415) → [FastAPI endpoint](fastapi_ai_translation/translation/router.py#L96-L123) — 언어별로 최대 15개씩 묶고 작업 스레드는 최대 5개를 사용합니다. The service groups texts by language and runs up to five workers. A failed batch falls back to the original text without caching that fallback.
+3. **22.57s → 2.22s** — 프로젝트 당시 쇼츠 목록의 제목·설명·위치를 캐시 없이 처음 일본어로 번역한 비교 기록입니다. The project benchmark covers the first Japanese translation of those fields with an empty cache. It does not measure end-to-end page speed or average user latency.
+
+**Local setup** · See [Compose](docker-compose.yaml) and the setup section below. Copy the example environment file, supply your own development settings and run `docker compose up -d --build`. The frontend uses port 80 and the translation service uses port 8003. No hosted demo is required to review the code.
+
+---
 
 Tripko는 한국을 방문하는 외국인 관광객들이 언어 장벽과 정보 부족 없이 여행을 즐길 수 있도록 돕는 AI 기반의 올인원 여행 플랫폼입니다.
 
@@ -98,8 +112,8 @@ PostgreSQL을 단일 진실 공급원(Single Source of Truth)으로 사용하며
 
 ### 1. 레포지토리 클론
 ```bash
-git clone https://github.com/w-a-s-a-n-s/final_repo.git
-cd final_repo
+git clone https://github.com/ken-do-it/final_repo_like_lion.git
+cd final_repo_like_lion
 ```
 
 ### 2. 환경 변수 설정
@@ -112,7 +126,7 @@ cp .env.example .env
 ### 3. 서비스 실행 (Docker Compose)
 모든 마이크로서비스를 한 번에 실행합니다.
 ```bash
-docker-compose up -d --build
+docker compose up -d --build
 ```
 
 ### 4. 접속 주소
@@ -173,4 +187,4 @@ GitHub Actions를 사용하여 `develop` 브랜치에 푸시될 때마다 자동
 
 ## 📝 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+저장소에 포함된 라이선스는 [Apache License 2.0](LICENSE)입니다. See the repository licence for terms.
